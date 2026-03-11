@@ -8,18 +8,25 @@ import time
 from datetime import datetime
 
 # =========================
-# 1. Gemini API 설정
+# 1. Gemini API 설정 (수정됨)
 # =========================
-GENAI_API_KEY = "AIzaSyAVMcAaPATuuO4zQgRBWEV-EW2C4qNPHTI"  # 실제 API 키를 입력하세요
+# 직접 키를 적지 않고, Streamlit의 비밀 금고(Secrets)에서 가져옵니다.
+if "GEMINI_API_KEY" in st.secrets:
+    GENAI_API_KEY = st.secrets["GEMINI_API_KEY"]
+else:
+    # 만약 금고에 없다면 코드에 적힌 걸 쓰지만, 보안상 위험하니 금고를 쓰는 게 좋아요!
+    GENAI_API_KEY = "아까_복사하신_실제_API키" 
+
 genai.configure(api_key=GENAI_API_KEY)
 
 @st.cache_resource
 def load_ai():
     try:
-        model = genai.GenerativeModel("gemini-flash-latest")
-        model.generate_content("test", generation_config={"max_output_tokens": 1})
+        # 모델 이름도 최신 버전인 'gemini-1.5-flash'로 쓰는 게 더 안정적입니다!
+        model = genai.GenerativeModel("gemini-1.5-flash")
         return model
-    except Exception as e: return str(e)
+    except Exception as e: 
+        return str(e)
 
 model_result = load_ai()
 
@@ -211,4 +218,5 @@ with tab5:
         if st.button(f"장착하기", key="eq_"+item):
             if "갑옷" in item or "스케일" in item: player["armor"] = item
             else: player["weapon"] = item
+
             save_data(player); st.rerun()
